@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Admin</title></head>
+<body>
+<h2>Admin Dashboard</h2>
+<table border="1" id="tbl"><thead><tr><th>Account</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
+<h3>Audit log</h3><ul id="log"></ul>
+<script src="app.js"></script>
+<script>
+    const rules = {
+      Verify:      {Unverified:"Verified"},
+      Violation:   {Verified:"Suspended"},
+      AdminAction: {Unverified:"Closed", Verified:"Closed", Suspended:"Closed"},
+      Appeal:      {Suspended:"Verified"}
+    };
+    const labels = {Verify:"Verify", Violation:"Suspend", AdminAction:"Close", Appeal:"Appeal"};
+    function render() {
+      const body = document.querySelector("#tbl tbody"); body.innerHTML = "";
+      getAccounts().forEach(a => {
+        let btns = "";
+        for (const t in labels) btns += `<button id="${t}-${a.no}" onclick="doIt('${a.no}','${t}')">${labels[t]}</button> `;
+        body.innerHTML += `<tr><td>${a.no}</td><td>${a.name}</td><td id="st-${a.no}">${a.status}</td><td>${btns}</td></tr>`;
+      });
+    }
+    function doIt(no, trigger) {
+      const accs = getAccounts(), a = accs.find(x => x.no === no);
+      const next = rules[trigger][a.status];
+      const li = document.createElement("li");
+      if (!next) li.textContent = `BLOCKED: ${trigger} not allowed for ${no} (${a.status})`;
+      else { li.textContent = `${no}: ${a.status} -> ${next} (${trigger})`; a.status = next; saveAccounts(accs); }
+      log.prepend(li); render();
+    }
+    render();
+</script>
+</body></html>

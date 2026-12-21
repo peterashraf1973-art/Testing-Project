@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Login</title></head>
+<body>
+<h2>Login</h2>
+Client ID: <input id="cid"><br>
+PIN / Password: <input id="pin" type="password"><br>
+<input type="radio" name="role" value="Client" id="rc"> Client
+<input type="radio" name="role" value="Administrator" id="ra"> Administrator<br>
+<button id="loginBtn" onclick="login()">Login</button>
+<p id="error" style="color:red"></p>
+<script src="app.js"></script>
+<script>
+    function login() {
+      const id = document.getElementById("cid").value;
+      const pin = document.getElementById("pin").value;
+      const role = document.querySelector('input[name="role"]:checked');
+      const err = document.getElementById("error");
+      if (id === "") return err.textContent = "Client ID cannot be blank.";
+      if (!/^ACC-\d{4}$/.test(id)) return err.textContent = "Invalid format. Expected format: ACC-XXXX.";
+      if (pin.length < 4) return err.textContent = "Password must be at least 4 characters long.";
+      if (pin.length > 8) return err.textContent = "Password cannot exceed 8 characters.";
+      if (!/^[A-Za-z0-9]+$/.test(pin)) return err.textContent = "Password must contain alphanumeric characters only.";
+      if (!role) return err.textContent = "Please select a user role.";
+      err.textContent = "";
+      if (role.value === "Administrator") location.href = "admin.html";
+      else location.href = "dashboard.html?id=" + id;
+    }
+</script>
+</body></html>

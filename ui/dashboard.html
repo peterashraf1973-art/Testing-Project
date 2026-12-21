@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Dashboard</title></head>
+<body>
+<h2>Client Dashboard</h2>
+<div>Name: <span id="name"></span></div>
+<div>Account: <span id="no"></span></div>
+<div>Balance: $<span id="balance"></span></div>
+<div>Status: <b id="status"></b></div>
+<hr>
+Amount: <input id="amount"><br>
+Target account (transfer): <input id="target"><br>
+<p id="inlineError" style="color:red"></p>
+<button id="depositBtn" onclick="act('deposit')">Deposit</button>
+<button id="withdrawBtn" onclick="act('withdraw')">Withdraw</button>
+<button id="transferBtn" onclick="act('transfer')">Transfer</button>
+<p id="toast"></p>
+<script src="app.js"></script>
+<script>
+    const id = new URLSearchParams(location.search).get("id");
+    function render() {
+      const a = findAcc(id);
+      if (!a) { document.body.innerHTML = "<p id='toast'>Account not found</p>"; return; }
+      document.getElementById("name").textContent = a.name;
+      document.getElementById("no").textContent = a.no;
+      document.getElementById("balance").textContent = a.balance.toFixed(2);
+      const st = document.getElementById("status");
+      st.textContent = a.status;
+      st.style.color = {Verified:"green", Suspended:"orange", Closed:"red"}[a.status] || "gray";
+      document.getElementById("depositBtn").disabled  = (a.status === "Closed" || a.status === "Unverified");
+      document.getElementById("withdrawBtn").disabled = (a.status !== "Verified");
+      document.getElementById("transferBtn").disabled = (a.status !== "Verified");
+    }
+    function act(type) {
+      inlineError.textContent = ""; toast.textContent = "";
+      const raw = amount.value.trim();
+      const amt = Number(raw);
+      if (raw === "" || isNaN(amt)) return inlineError.textContent = "Amount must be a number.";
+      if (amt <= 0) return inlineError.textContent = "Amount must be greater than zero.";
+      const accs = getAccounts();
+      const a = accs.find(x => x.no === id);
+      if (type === "deposit") { a.balance += amt; toast.textContent = "Deposit successful"; }
+      else if (type === "withdraw") {
+        if (amt > a.balance) return toast.textContent = "Withdrawal failed: Insufficient funds";
+        a.balance -= amt; toast.textContent = "Withdrawal successful";
+      } else {
+        const t = accs.find(x => x.no === target.value.trim());
+        if (!t) return toast.textContent = "Transfer failed: Account not found";
+        if (amt > a.balance || amt > 1000 || t.status === "Closed")
+          return toast.textContent = "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        a.balance -= amt; t.balance += amt; toast.textContent = "Transfer successful";
+      }
+      saveAccounts(accs); render();
+    }
+    render();
+</script>
+</body></html>
