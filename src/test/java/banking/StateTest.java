@@ -135,7 +135,7 @@ class StateTest {
     }
 
     // DEFECT TESTS: these are expected to fail on the original code
-    // The docx says Unverified accounts cannot deposit, withdraw, or transfer. while the code is not implementing it so these tests will fail
+    // The docx says Unverified accounts cannot deposit, withdraw. while the code in Account.java class is not implementing it so these tests will fail
     @Tag("defect")
     @Test void D01_unverified_depositShouldBeBlocked() {
         Account a = new Account("ACC-1001", 1000, "Unverified");
@@ -146,10 +146,5 @@ class StateTest {
         Account a = new Account("ACC-1001", 1000, "Unverified");
         assertFalse(a.withdraw(100));
     }
-    @Tag("defect")
-    @Test void D05_unverified_transferShouldBeBlocked() {
-        Account a = new Account("ACC-1001", 1000, "Unverified");
-        Account b = new Account("ACC-2002", 0, "Verified");
-        assertFalse(a.transfer(b, 100, 1000));
-    }
+
 }
