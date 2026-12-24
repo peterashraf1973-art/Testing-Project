@@ -1,6 +1,7 @@
 package banking;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,15 +57,26 @@ class IntegrationTest {
     @Test void I11_transferFromSuspended() {
         assertTrue(controller.handleTransfer("ACC-3003", "ACC-2002", 100).startsWith("Transfer failed"));
     }
+    @Test void I12_withdrawClosed() {
+        assertTrue(controller.handleWithdrawal("ACC-4004", 100).startsWith("Withdrawal failed"));
+    }
+    @Test void I13_withdrawUnknownAccount() {
+        assertTrue(controller.handleWithdrawal("ACC-9999", 100).startsWith("Withdrawal failed"));
+    }
+    @Test void I14_transferUnknownSourceAccount() {
+        assertEquals("Transfer failed: Account not found", controller.handleTransfer("ACC-9999", "ACC-2002", 100));
+    }
 
     // ---- DEFECT TESTS: expected to FAIL on the original code ----
+    @Tag("defect")
     @Test void D03_transferErrorMessageFormat() {
-        // docx: 'Transfer failed: Check status, balance, or transfer limit ($1,000.00)'
+        // spec: 'Transfer failed: Check status, balance, or transfer limit ($1,000.00)'
         assertEquals("Transfer failed: Check status, balance, or transfer limit ($1,000.00)",
                 controller.handleTransfer("ACC-1001", "ACC-2002", 1500));
     }
+    @Tag("defect")
     @Test void D04_dailyLimitShouldBeEnforced() {
-        // docx: $1,000 per transaction AND per day
+        // spec: $1,000 per transaction AND per day
         assertEquals("Transfer successful", controller.handleTransfer("ACC-1001", "ACC-2002", 800));
         assertTrue(controller.handleTransfer("ACC-1001", "ACC-2002", 800).startsWith("Transfer failed"));
     }

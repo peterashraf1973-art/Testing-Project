@@ -1,5 +1,6 @@
 package banking;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -132,13 +133,21 @@ class StateTest {
     }
 
     // ---------- DEFECT TESTS: these are EXPECTED to FAIL on the original code ----------
-    // The docx says Unverified accounts cannot deposit or withdraw.
+    // The spec says Unverified accounts cannot deposit, withdraw, or transfer.
+    @Tag("defect")
     @Test void D01_unverified_depositShouldBeBlocked() {
         Account a = new Account("ACC-1001", 1000, "Unverified");
         assertFalse(a.deposit(100));
     }
+    @Tag("defect")
     @Test void D02_unverified_withdrawShouldBeBlocked() {
         Account a = new Account("ACC-1001", 1000, "Unverified");
         assertFalse(a.withdraw(100));
+    }
+    @Tag("defect")
+    @Test void D05_unverified_transferShouldBeBlocked() {
+        Account a = new Account("ACC-1001", 1000, "Unverified");
+        Account b = new Account("ACC-2002", 0, "Verified");
+        assertFalse(a.transfer(b, 100, 1000));
     }
 }

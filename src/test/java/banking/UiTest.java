@@ -4,9 +4,11 @@ import org.junit.jupiter.api.*;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import java.io.File;
 import static org.junit.jupiter.api.Assertions.*;
 
+@Tag("ui")
 class UiTest {
     private WebDriver driver;
 
@@ -17,8 +19,14 @@ class UiTest {
     private void click(String id)  { driver.findElement(By.id(id)).click(); }
     private void type(String id, String v) { driver.findElement(By.id(id)).sendKeys(v); }
 
-    @BeforeEach void start() { driver = new ChromeDriver(); }   // fresh browser = fresh data each test
-    @AfterEach  void stop()  { driver.quit(); }
+    @BeforeEach void start() {
+        ChromeOptions options = new ChromeOptions();
+        if (Boolean.parseBoolean(System.getProperty("headless", "false"))) {
+            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
+        }
+        driver = new ChromeDriver(options);   // fresh browser = fresh data each test
+    }
+    @AfterEach  void stop()  { if (driver != null) driver.quit(); }
 
     // ---------- Login ----------
     @Test void U01_emptyFields() {
@@ -133,6 +141,11 @@ class UiTest {
         click("Violation-ACC-1001");
         assertEquals("Suspended", text("st-ACC-1001"));
     }
+    @Test void U20_closeUpdatesStatus() {
+        driver.get(page("admin.html"));
+        click("AdminAction-ACC-1001");
+        assertEquals("Closed", text("st-ACC-1001"));
+    }
     @Test void U21_appealRestoresVerified() {
         driver.get(page("admin.html"));
         click("Violation-ACC-1001");
@@ -149,5 +162,28 @@ class UiTest {
         driver.get(page("admin.html"));
         click("Verify-ACC-2002");
         assertEquals("Verified", text("st-ACC-2002"));
+    }
+    @Test void U24_statusLabelColors() {
+        driver.get(page("dashboard.html") + "?id=ACC-1001");
+        assertEquals("rgba(0, 128, 0, 1)", driver.findElement(By.id("status")).getCssValue("color"));
+        driver.get(page("dashboard.html") + "?id=ACC-3003");
+        assertEquals("rgba(255, 165, 0, 1)", driver.findElement(By.id("status")).getCssValue("color"));
+        driver.get(page("dashboard.html") + "?id=ACC-4004");
+        assertEquals("rgba(255, 0, 0, 1)", driver.findElement(By.id("status")).getCssValue("color"));
+    }
+    @Test void U25_unverified_allButtonsDisabled() {
+        driver.get(page("dashboard.html") + "?id=ACC-2002");
+        assertFalse(driver.findElement(By.id("depositBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("withdrawBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("transferBtn")).isEnabled());
+    }
+    @Test void U26_suspendInAdminLocksDashboard() {
+        driver.get(page("admin.html"));
+        click("Violation-ACC-1001");
+        assertEquals("Suspended", text("st-ACC-1001"));
+        driver.get(page("dashboard.html") + "?id=ACC-1001");
+        assertEquals("Suspended", text("status"));
+        assertFalse(driver.findElement(By.id("withdrawBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("transferBtn")).isEnabled());
     }
 }

@@ -66,4 +66,16 @@ class AccountTest {
         assertTrue(a.withdraw(1000));
         assertEquals(0.0, a.getBalance(), DELTA);
     }
+
+    @Test void T10_zeroWithdraw() {
+        Account a = make("Verified");
+        assertFalse(a.withdraw(0));
+        assertEquals(1000.0, a.getBalance(), DELTA);
+    }
+
+    @Test void T11_negativeWithdraw() {
+        Account a = make("Verified");
+        assertFalse(a.withdraw(-50));
+        assertEquals(1000.0, a.getBalance(), DELTA);
+    }
 }

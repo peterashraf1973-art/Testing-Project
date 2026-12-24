@@ -1,5 +1,6 @@
 package banking;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,5 +43,17 @@ class TransactionProcessorTest {
     // All decisions pass
     @Test void W11_normalTransactionAllowed() {
         assertTrue(TransactionProcessor.validateTransactionMetrics(100, 1000, "Verified", 700));
+    }
+
+    // ---- DEFECT TESTS: expected to FAIL on the original code ----
+    @Tag("defect")
+    @Test void D06_overdraftShouldBeRejected() {
+        // balance parameter is never checked in TransactionProcessor.validateTransactionMetrics()
+        assertFalse(TransactionProcessor.validateTransactionMetrics(1500, 1000, "Verified", 700));
+    }
+    @Tag("defect")
+    @Test void D07_outOfRangeCreditScoreShouldBeRejected() {
+        // creditScore < 300 is outside valid 300..850 range
+        assertFalse(TransactionProcessor.validateTransactionMetrics(100, 1000, "Verified", 200));
     }
 }

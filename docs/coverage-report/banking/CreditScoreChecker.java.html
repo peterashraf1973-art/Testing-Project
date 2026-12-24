@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreditScoreChecker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BankingTesting</a> &gt; <a href="index.source.html" class="el_package">banking</a> &gt; <span class="el_source">CreditScoreChecker.java</span></div><h1>CreditScoreChecker.java</h1><pre class="source lang-java linenums">/// Stub implementation : many will fail in the initial test class
+/*package banking;
+public class CreditScoreChecker {
+
+    public boolean check(int creditScore, double amount, String accountStatus) {
+        return false;   // stub: no logic yet
+    }
+
+    public String describe(int creditScore, double amount, String accountStatus) {
+        return &quot;&quot;;      // stub
+    }
+}*/
+
+/// Actual Implementation of the class CreditScoreChecker
+package banking;
+
+<span class="nc" id="L17">public class CreditScoreChecker {</span>
+
+    public static boolean check(int creditScore, double amount, String accountStatus) {
+        // Rule 1: account status first
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (!accountStatus.equals(&quot;Verified&quot;)) {</span>
+<span class="fc" id="L22">            return false;</span>
+        }
+        // Rule 2: score range
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        if (creditScore &lt; 300 || creditScore &gt; 850) {</span>
+<span class="fc" id="L26">            throw new IllegalArgumentException(&quot;Invalid credit score. Score must be between 300 and 850.&quot;);</span>
+        }
+        // Rule 3: high-value transactions need score &gt;= 600
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        if (amount &gt; 500.0 &amp;&amp; creditScore &lt; 600) {</span>
+<span class="fc" id="L30">            return false;</span>
+        }
+<span class="fc" id="L32">        return true;</span>
+    }
+
+    public static String describe(int creditScore, double amount, String accountStatus) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (check(creditScore, amount, accountStatus)) {</span>
+<span class="fc" id="L37">            return &quot;Transaction approved&quot;;</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (accountStatus.equals(&quot;Verified&quot;)) {</span>
+<span class="fc" id="L40">            return &quot;Transaction denied: Credit score below 600 threshold for high-value requests.&quot;;</span>
+        }
+<span class="fc" id="L42">        return &quot;Transaction denied: Account is not active.&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
