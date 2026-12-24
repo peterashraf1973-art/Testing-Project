@@ -105,12 +105,14 @@ class StateTest {
         Account a = new Account("ACC-1001", 1000, "Suspended");
         assertTrue(a.deposit(100));
     }
+
     @Test void F03_suspended_cannotWithdrawOrTransfer() {
         Account a = new Account("ACC-1001", 1000, "Suspended");
         Account b = new Account("ACC-2002", 0, "Verified");
         assertFalse(a.withdraw(100));
         assertFalse(a.transfer(b, 100, 1000));
     }
+
     @Test void F04_closed_cannotDoAnything() {
         Account a = new Account("ACC-1001", 1000, "Closed");
         Account b = new Account("ACC-2002", 0, "Verified");
@@ -132,8 +134,8 @@ class StateTest {
         assertEquals("Closed", a.getStatus());
     }
 
-    // ---------- DEFECT TESTS: these are EXPECTED to FAIL on the original code ----------
-    // The spec says Unverified accounts cannot deposit, withdraw, or transfer.
+    // DEFECT TESTS: these are expected to fail on the original code
+    // The docx says Unverified accounts cannot deposit, withdraw, or transfer. while the code is not implementing it so these tests will fail
     @Tag("defect")
     @Test void D01_unverified_depositShouldBeBlocked() {
         Account a = new Account("ACC-1001", 1000, "Unverified");
