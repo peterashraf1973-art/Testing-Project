@@ -12,13 +12,36 @@ import static org.junit.jupiter.api.Assertions.*;
 class UiTest {
     private WebDriver driver;
 
+    // Control the speed of Selenium here
+    private static final int DELAY = 2000;
+
+    // Pause execution
+    private void pause() {
+        try {
+            Thread.sleep(DELAY);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+    }
+
     private String page(String file) {
         return new File("ui/" + file).getAbsoluteFile().toURI().toString();
     }
-    private String text(String id) { return driver.findElement(By.id(id)).getText(); }
-    private void click(String id)  { driver.findElement(By.id(id)).click(); }
-    private void type(String id, String v) { driver.findElement(By.id(id)).sendKeys(v); }
 
+    private String text(String id) {
+        return driver.findElement(By.id(id)).getText();
+    }
+
+    private void click(String id) {
+        driver.findElement(By.id(id)).click();
+        pause();
+    }
+
+    private void type(String id, String v) {
+        driver.findElement(By.id(id)).sendKeys(v);
+        pause();
+    }
     @BeforeEach void start() {
         ChromeOptions options = new ChromeOptions();
         if (Boolean.parseBoolean(System.getProperty("headless", "false"))) {
@@ -26,9 +49,18 @@ class UiTest {
         }
         driver = new ChromeDriver(options);   // fresh browser = fresh data each test
     }
-    @AfterEach  void stop()  { if (driver != null) driver.quit(); }
+    @AfterEach
+    void stop() {
+        if (driver != null) {
+            try {
+                pause();
+            } finally {
+                driver.quit();
+            }
+        }
+    }
 
-    // ---------- Login ----------
+    // Login
     @Test void U01_emptyFields() {
         driver.get(page("login.html"));
         click("loginBtn");
@@ -77,7 +109,7 @@ class UiTest {
         assertTrue(driver.getCurrentUrl().contains("admin.html"));
     }
 
-    // ---------- Dashboard ----------
+    // Dashboard
     @Test void U09_verified_allButtonsEnabled() {
         driver.get(page("dashboard.html") + "?id=ACC-1001");
         assertTrue(driver.findElement(By.id("depositBtn")).isEnabled());
@@ -135,7 +167,7 @@ class UiTest {
         assertEquals("4500.00", text("balance"));
     }
 
-    // ---------- Admin ----------
+    // Admin
     @Test void U19_suspendUpdatesStatus() {
         driver.get(page("admin.html"));
         click("Violation-ACC-1001");
